@@ -1,0 +1,31 @@
+{
+    "version": "3.1",
+    "description": "WordNet dictionary files for sdcv.",
+    "homepage": "https://github.com/scillidan/share_wordnet",
+    "license": "MIT",
+    "url": "https://github.com/scillidan/share_wordnet/releases/download/3.1/wordnet-3.1-sdcv.zip",
+    "hash": "99d06405c7df091e530dcbe18e8e0a0b595b7bd7abd820188e96acbcaf787d6b",
+    "suggest": {
+        "sdcv": "pile/sdcv"
+    },
+    "env_set": {
+        "STARDICT_DATA_DIR": "$env:USERPROFILE\\.stardict"
+    },
+    "post_install": [
+        "$dicDir = \"$dir\\dic\"",
+        "New-Item -ItemType Directory -Force -Path $dicDir | Out-Null",
+        "Get-ChildItem -Path $dir -File | Where-Object { $_.Extension -in '.ifo','.idx','.dz','.dict','.syn' -or $_.Name -like '*.dict.dz' } | Move-Item -Destination $dicDir -Force",
+        "$target = \"$env:USERPROFILE\\.stardict\\dic\\$app\"",
+        "New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null",
+        "if (Test-Path $target) { Remove-Item $target -Force -Recurse }",
+        "New-Item -ItemType Junction -Path $target -Target $dicDir"
+    ],
+    "post_uninstall": [
+        "$target = \"$env:USERPROFILE\\.stardict\\dic\\$app\"",
+        "if ((Get-Item $target -ErrorAction SilentlyContinue).LinkType -eq 'Junction') { Remove-Item $target -Force -Recurse }"
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "url": "https://github.com/scillidan/share_wordnet/releases/download/$version/wordnet-$version-sdcv.zip"
+    }
+}
