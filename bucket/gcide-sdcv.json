@@ -1,0 +1,34 @@
+{
+    "version": "0.54",
+    "description": "GCIDE dictionary files for sdcv.",
+    "homepage": "https://github.com/scillidan/share_gcide",
+    "license": "MIT",
+    "url": "https://github.com/scillidan/share_gcide/releases/download/0.54/gcide-0.54-sdcv.zip",
+    "hash": "77243db3b5e4d99f27a684293d5c3127bdfb00294a57d5a14d4f1f8c2797caaf",
+    "suggest": {
+        "sdcv": "pile/sdcv"
+    },
+    "env_set": {
+        "STARDICT_DATA_DIR": "$env:USERPROFILE\\.stardict"
+    },
+    "post_install": [
+        "$dicDir = \"$dir\\dic\"",
+        "New-Item -ItemType Directory -Force -Path $dicDir | Out-Null",
+        "Get-ChildItem -Path $dir -File | Where-Object { $_.Extension -in '.ifo','.idx','.dz','.dict','.syn' -or $_.Name -like '*.dict.dz' } | Move-Item -Destination $dicDir -Force",
+        "$target = \"$env:USERPROFILE\\.stardict\\dic\\$app\"",
+        "New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null",
+        "if (Test-Path $target) { Remove-Item $target -Force -Recurse }",
+        "New-Item -ItemType Junction -Path $target -Target $dicDir"
+    ],
+    "post_uninstall": [
+        "$target = \"$env:USERPROFILE\\.stardict\\dic\\$app\"",
+        "if ((Get-Item $target -ErrorAction SilentlyContinue).LinkType -eq 'Junction') { Remove-Item $target -Force -Recurse }"
+    ],
+    "checkver": {
+        "url": "https://github.com/scillidan/share_gcide/releases.atom",
+        "regex": "<title>([0-9.]+)</title>"
+    },
+    "autoupdate": {
+        "url": "https://github.com/scillidan/share_gcide/releases/download/$version/gcide-$version-sdcv.zip"
+    }
+}
