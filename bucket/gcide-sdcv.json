@@ -26,7 +26,7 @@
     ],
     "checkver": {
         "url": "https://github.com/scillidan/share_gcide/releases.atom",
-        "regex": "([0-9]+)</title>"
+        "regex": "<title>([0-9.]+)</title>"
     },
     "autoupdate": {
         "url": "https://github.com/scillidan/share_gcide/releases/download/$version/gcide-$version-sdcv.zip"
