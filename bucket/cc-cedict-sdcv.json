@@ -26,6 +26,6 @@
     ],
     "checkver": "github",
     "autoupdate": {
-        "url": "https://github.com/scillidan/share_cc-cedict/releases/download/$version/CC-CEDICT-20261130-sdcv.zip"
+        "url": "https://github.com/scillidan/share_cc-cedict/releases/download/$version/CC-CEDICT-$version-sdcv.zip"
     }
 }
