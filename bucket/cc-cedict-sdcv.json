@@ -6,7 +6,7 @@
     "url": "https://github.com/scillidan/share_cc-cedict/releases/download/20261130/CC-CEDICT-20261130-sdcv.zip",
     "hash": "fa35c5362855f1cf245de6dab308f4721da46615eb8a21e6685097ebf06125cb",
     "suggest": {
-        "sdcv": "pile/sdcv",
+        "sdcv": "pile/sdcv"
     },
     "env_set": {
         "STARDICT_DATA_DIR": "$env:USERPROFILE\\.stardict"
