@@ -12,17 +12,26 @@
         "STARDICT_DATA_DIR": "$env:USERPROFILE\\.stardict"
     },
     "post_install": [
-        "$dicDir = \"$dir\\dic\"",
-        "New-Item -ItemType Directory -Force -Path $dicDir | Out-Null",
-        "Get-ChildItem -Path $dir -File | Where-Object { $_.Extension -in '.ifo','.idx','.dz','.dict','.syn' -or $_.Name -like '*.dict.dz' } | Move-Item -Destination $dicDir -Force",
-        "$target = \"$env:USERPROFILE\\.stardict\\dic\\$app\"",
-        "New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null",
-        "if (Test-Path $target) { Remove-Item $target -Force -Recurse }",
-        "New-Item -ItemType Junction -Path $target -Target $dicDir"
+        "$scope = if ($global) { 'Machine' } else { 'User' }",
+        "$dataDir = [Environment]::GetEnvironmentVariable('STARDICT_DATA_DIR', $scope)",
+        "if (-not $dataDir) { $dataDir = $env:STARDICT_DATA_DIR }",
+        "if (-not $dataDir) { $dataDir = Join-Path $env:USERPROFILE '.stardict'; [    Environment]::SetEnvironmentVariable('STARDICT_DATA_DIR', $dataDir, $scope) }",
+        "$dicDir = Join-Path $dir 'dic'",
+        "$null = New-Item -ItemType Directory -Force -Path $dicDir",
+        "Get-ChildItem -Path $dir -File | Where-Object { $_.Extension -in     '.ifo','.idx','.dict','.dz','.syn' } | Move-Item -Destination $dicDir -Force",
+        "$target = Join-Path (Join-Path $dataDir 'dic') $app",
+        "$null = New-Item -ItemType Directory -Force -Path (Split-Path $target)",
+        "$link = Get-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue",
+        "if ($link) { if ($link.LinkType -ne 'Junction') { throw 'Not a junction, refusing to     replace: ' + $target }; $link.Delete() }",
+        "$null = New-Item -ItemType Junction -Path $target -Target $dicDir"
     ],
     "post_uninstall": [
-        "$target = \"$env:USERPROFILE\\.stardict\\dic\\$app\"",
-        "if ((Get-Item $target -ErrorAction SilentlyContinue).LinkType -eq 'Junction') { Remove-Item $target -Force -Recurse }"
+        "$scope = if ($global) { 'Machine' } else { 'User' }",
+        "$dataDir = [Environment]::GetEnvironmentVariable('STARDICT_DATA_DIR', $scope)",
+        "if (-not $dataDir) { $dataDir = $env:STARDICT_DATA_DIR }",
+        "if (-not $dataDir) { $dataDir = Join-Path $env:USERPROFILE '.stardict' }",
+        "$link = Get-Item -LiteralPath (Join-Path (Join-Path $dataDir 'dic') $app) -Force     -ErrorAction SilentlyContinue",
+        "if ($link -and $link.LinkType -eq 'Junction') { $link.Delete() }"
     ],
     "checkver": {
         "url": "https://github.com/scillidan/share_gcide/releases.atom",
