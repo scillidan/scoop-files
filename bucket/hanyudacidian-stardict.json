@@ -1,6 +1,6 @@
 {
     "version": "2.0",
-    "description": "\"汉语大词典(HanYuDaCiDian)\" dictionary files for sdcv.",
+    "description": "\"汉语大词典(HanYuDaCiDian)\" dictionary files for GoldenDict (StarDict format).",
     "homepage": "https://github.com/scillidan/share_hanyudacidian",
     "license": "MIT",
     "url": "https://github.com/scillidan/share_hanyudacidian/releases/download/2.0/hanyudacidian-2.0-stardict.zip",
